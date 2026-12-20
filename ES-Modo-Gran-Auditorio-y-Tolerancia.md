@@ -7,24 +7,15 @@
 ---
 # 🏛️ Modo Gran Auditorio (900+ Personas) y Tolerancia
 
-Los auditorios universitarios de más de 900 plazas presentan alta reverberación (`RT60 > 1.5 s`) y baja relación señal-ruido. El **Modo Gran Auditorio** es un interruptor independiente diseñado para estas salas sin alterar el núcleo del sistema.
+> [!TIP]
+> El Modo Gran Auditorio nunca sobrescribe tus preferencias de forma permanente: guarda una copia JSON de `AppSettings` al activarse y la restaura exactamente al desactivarse.
 
-## 🔄 Arquitectura Reversible de Respaldo y Restauración
+## 🔄 Perfil Estándar vs. Gran Auditorio
 
-Al activar `ReaderViewModel.setAmphitheaterMode(true)`:
-1. Guarda una copia JSON de tus `AppSettings` actuales en `UserDefaults`.
-2. Aplica automáticamente el perfil de gran auditorio:
-   - `classroomModeEnabled = true`, `classroomSensitivity = .ultraDistant` (`8.5x` AGC)
-   - `enableHardwareNoiseSuppression = true`
-   - `speechTolerance = .articulatory` con parámetros optimizados (`maxSkippedWords = 4`, `strictnessLevel = 0.70`, `offTextDelaySeconds = 6.0`)
-   - `wideResyncEnabled = true`, `lookaheadWindowSize = 20`, `keepScreenAwake = true`
-3. Al desactivarlo, restaura exactamente tus ajustes personales previos.
-
-## 🔔 Comparativa de Alertas de Turno
-
-| Parámetro | Modo Estándar | Modo Gran Auditorio (900+ Personas) |
+| Componente | Modo Estándar | Modo Gran Auditorio (900+ Personas) |
 | :--- | :---: | :---: |
-| **Búfer Deslizante de Disparo** | `6.0 s` / `24 palabras` | `10.0 s` / `36 palabras` |
-| **Umbral de Rescate Fonético** | Coincidencia exacta/cercana | `phoneticSimilarity >= 0.78` |
-| **Patrón Háptico** | Alerta única | **Ráfaga de 4 pulsos** |
-| **Duración del Banner** | `6.0 s` | `8.0 s` |
+| **Ganancia Lejana (AGC)** | Desactivada / Equilibrada (`5.5x`) | Ultralejana (`8.5x`) + Supresión de Ruido |
+| **Lookahead y Resync** | `6–14` palabras | `20` palabras + Resincronización Amplia |
+| **Umbral / Omisión** | Preferencia del usuario | Umbral `0.70` · `4` omisiones · `6.0 s` fuera de texto |
+| **Búfer de Disparo** | `6.0 s` / `24 palabras` | `10.0 s` / `36 palabras` + `phoneticSimilarity >= 0.78` |
+| **Vibración y Banner** | Alerta única · `6.0 s` | **Ráfaga de 4 pulsos** · `8.0 s` de banner |

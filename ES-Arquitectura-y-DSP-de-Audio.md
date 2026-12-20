@@ -7,49 +7,54 @@
 ---
 # 🧭 Arquitectura del Sistema y Análisis DSP de Audio
 
-t'Lectio ejecuta un flujo modular de 5 etapas que convierte el audio del micrófono en resaltados de palabras sobre el PDF en cuestión de milisegundos.
+> [!NOTE]
+> Esta página detalla el procesamiento de audio en tiempo real, la máquina de estados de emparejamiento y el respaldo automático ante desconexiones.
+
+## 1. Cadena DSP de Audio para Aulas (`ClassroomAudioProcessor.swift`)
 
 ```mermaid
-flowchart TB
-    MIC["🎙️ Entrada de Micrófono AVAudioEngine"] --> DSP["ClassroomAudioProcessor<br/>120Hz HPF → 250Hz De-Mud → 3.2kHz Boost → AGC + tanh"]
-    DSP --> COORD["SpeechPipelineCoordinator<br/>Bloqueo Generacional y Respaldo Automático"]
-    COORD --> APPLE["Apple SpeechAnalyzer / SFSpeechRecognizer<br/>En el Dispositivo (Sin Conexión)"]
-    COORD --> CLOUD["Deepgram WS y CloudSTTStreamingService<br/>Flujo en Vivo PCM16 Mono 16 kHz"]
-    APPLE --> NORM["TextNormalizer y SpeechArticulationEngine"]
-    CLOUD --> NORM
-    NORM --> MATCH["WordMatcherEngine<br/>Lookahead (6–14) · Bigram · Wide Resync · offTextSpeech"]
-    MATCH --> UI1["📄 PDFKitContainerView (Capa CALayer)"]
-    MATCH --> UI2["🔔 TurnAlerts (Búfer 10s · Vibración 4 Pulsos)"]
-    MATCH --> UI3["🪟 PiPMiniCardManager y FocusReaderView"]
+flowchart LR
+    IN["🎙️ PCM de Micrófono"] --> F1["1. High-Pass Biquad<br/>120 Hz · Q=0.707"]
+    F1 --> F2["2. De-Mud Peaking EQ<br/>250 Hz · -4.5 dB"]
+    F2 --> F3["3. Presence Boost EQ<br/>3.2 kHz · +6.5 dB"]
+    F3 --> F4["4. AGC Adaptativo + tanh<br/>5.5x / 8.5x · vDSP"]
+    F4 --> OUT["🔊 Audio Limpio 16 kHz"]
 ```
 
----
+## 2. Máquina de Estados `WordMatcherEngine`
 
-## 1. Cadena DSP de Audio para Aulas en 4 Etapas (`ClassroomAudioProcessor.swift`)
+```mermaid
+stateDiagram-v2
+    [*] --> Tracking: PDF Cargado y Escuchando
+    Tracking --> Tracking: Coincidencia Bigrama / Fonética (Lookahead 6–14)
+    Tracking --> WideResync: El Ponente Saltó Adelante (2+ palabras)
+    WideResync --> Tracking: Bloqueado con Confianza 0.85
+    Tracking --> OffTextSpeech: Sin coincidencia tras offTextDelaySeconds
+    OffTextSpeech --> Tracking: Retorno al Texto del PDF
+```
 
-Antes de enviar el audio a cualquier motor STT, `ClassroomAudioProcessor` aplica una cadena acelerada por `Accelerate / vDSP`:
+## 3. Respaldo Automático Nube → Apple Speech
 
-| Etapa | Filtro / Algoritmo | Parámetros | Función Acústica |
-| :---: | :--- | :--- | :--- |
-| **1** | **High-Pass Biquad** | `120 Hz`, `Q = 0.707` | Elimina zumbidos de climatización, pisadas y golpes de mesa |
-| **2** | **De-Mud Peaking EQ** | `250 Hz`, `-4.5 dB`, `Q = 1.2` | Reduce la reverberación grave en aulas de hormigón y auditorios |
-| **3** | **Presence Boost EQ** | `3.2 kHz`, `+6.5 dB`, `Q = 1.1` | Realza las consonantes clave para la inteligibilidad del habla |
-| **4** | **AGC Adaptativo + Limitador** | `5.5x` (Equilibrado) / `8.5x` (Ultralejano) + `tanh` | Amplifica voces lejanas sin distorsión por recorte (*clipping*) |
+```mermaid
+sequenceDiagram
+    participant Mic as AVAudioEngine
+    participant Coord as SpeechPipelineCoordinator
+    participant Cloud as STT en la Nube (Deepgram / 6 Motores)
+    participant Apple as Apple Speech (Respaldo)
 
----
+    Mic->>Coord: Búferes PCM16 en Vivo
+    Coord->>Cloud: Flujo WebSocket / HTTP
+    Cloud-->>Coord: Transcripciones Parciales y Finales
+    Note over Cloud,Coord: Corte de red o error de API
+    Cloud--xCoord: onConnectionLost(reason)
+    Coord->>Apple: Inicio Automático de Respaldo
+    Mic->>Apple: Traspaso de Audio sin Cortes
+    Apple-->>Coord: Continuidad del Seguimiento
+```
 
-## 2. Máquina de Estados de Emparejamiento (`WordMatcherEngine.swift`)
+## 4. Vision OCR Adaptable a Temperatura (`VisionOCRService.swift`)
 
-- **Ventana de Anticipación (*Lookahead*):** Configurable entre `6–14` palabras (ampliada a `14+` en Modo Aula), limitando palabras vacías (*stop words*) a 1 palabra para evitar saltos falsos.
-- **Puntuación de Bigramas y Fonética:** Prioriza coincidencias consecutivas de 2 palabras (`matchedSpan: 2`) y recurre a `SpeechArticulationEngine` ante variaciones de pronunciación.
-- **Resincronización Amplia (*Wide Resync*):** Si el ponente salta varias frases adelante, valida al menos 2 palabras consecutivas y se vuelve a fijar con confianza `0.85`.
-- **Discurso Fuera del Texto (`offTextSpeech`):** Mantiene el cursor estable durante digresiones (`offTextDelaySeconds`) y retoma el seguimiento automáticamente al volver al PDF.
-
----
-
-## 3. Vision OCR Adaptable a Temperatura y Batería (`VisionOCRService.swift`)
-
-| Estado Térmico del Dispositivo | Dimensión Máx. | Escala (`baseScale`) | Nivel de Vision |
+| `ProcessInfo.ThermalState` | Dimensión Máx. | Escala (`baseScale`) | Nivel Vision |
 | :--- | :---: | :---: | :--- |
 | **Nominal** | `2000 px` | `2.0x` | `.accurate` |
 | **Moderado / Bajo Consumo** | `1500 px` | `1.60x` | `.accurate` |

@@ -5,25 +5,29 @@
 </div>
 
 ---
-# Documentación Técnica y Wiki de t'Lectio
+<div align="center">
+<img src="https://raw.githubusercontent.com/thunderfwq-netizen/t-Lectio/main/.github/assets/hero-dark-es.png" width="100%" alt="Wiki de t'Lectio">
+</div>
 
-**t'Lectio** es un asistente nativo de iOS (SwiftUI / iOS 18+) de seguimiento de PDF por voz en tiempo real, diseñado para clases universitarias, auditorios de más de 900 personas, seminarios y lecturas académicas extensas — con alineación fonética en vivo, OCR adaptable a la temperatura y alertas de turno en segundo plano.
+<br/>
 
-## 📚 Mapa de la Documentación
+> [!TIP]
+> **¿Primera vez con t'Lectio?** Empieza sin conexión y sin claves usando el reconocimiento de voz **integrado de Apple**, o añade cualquiera de los **7 motores STT en la nube** con un solo toque para auditorios con eco.
 
-| Guía | Contenido |
-| :--- | :--- |
-| **[🧭 Arquitectura y DSP de Audio](ES-Arquitectura-y-DSP-de-Audio)** | Cadena DSP de aula de 4 etapas (Biquad/AGC), máquina de estados `WordMatcherEngine`, Vision OCR adaptable y capa `CALayer` sin anotaciones |
-| **[🎙️ Motores de Voz y Costes](ES-Motores-de-Voz-y-Analisis-de-Costes)** | Comparativa técnica de los 9 motores STT (protocolos, créditos gratuitos, coste por 100 h de clase) + pantalla de clave única y control de gasto |
-| **[🏛️ Modo Gran Auditorio y Tolerancia](ES-Modo-Gran-Auditorio-y-Tolerancia)** | Diseño acústico para salas de 900+ personas, arquitectura de respaldo/restauración de ajustes, búfer fonético de 10 s / 36 palabras y barras de tolerancia |
-| **[🔒 Seguridad, Privacidad y Pruebas](ES-Seguridad-Privacidad-y-Pruebas)** | Modelo de seguridad en `iOS Keychain`, arquitectura offline-first, 13 suites de pruebas unitarias + UI y CI/CD con CodeQL |
-| **[🛠️ Solución de Problemas y FAQ](ES-Solucion-de-Problemas-y-FAQ)** | PDFs escaneados (OCR), Tarjeta pequeña (PiP), respaldo automático ante desconexiones y preguntas frecuentes |
+## 🎯 Elige tu Punto de Partida
 
-## ⚡ Resumen de la Arquitectura del Código
+| Escenario | Configuración Recomendada | Guía |
+| :--- | :--- | :--- |
+| **Estudio sin conexión / Sala tranquila** | Apple Nueva Gen + Tolerancia Estándar | [🛠️ Solución de Problemas y FAQ](ES-Solucion-de-Problemas-y-FAQ) |
+| **Auditorio de 900+ personas** | Modo Gran Auditorio + Deepgram / Speechmatics | [🏛️ Modo Gran Auditorio y Tolerancia](ES-Modo-Gran-Auditorio-y-Tolerancia) |
+| **Créditos gratuitos y límite de gasto** | Comparativa de 9 motores + Control de Gasto | [🎙️ Motores de Voz y Costes](ES-Motores-de-Voz-y-Analisis-de-Costes) |
+| **Contribuir / Añadir un motor STT** | XcodeGen + 13 Suites de Pruebas + Stealth HUD | [👨‍💻 Guía de Desarrollo](ES-Guia-de-Desarrollo-y-Contribucion) |
 
-| Capa | Archivos | Componentes Principales |
-| :--- | :---: | :--- |
-| **Audio y Streaming (`Audio/`)** | 8 archivos | `ClassroomAudioProcessor`, `SpeechPipelineCoordinator`, `DeepgramWebSocketService`, `CloudSTTStreamingService`, `PiPMiniCardManager` |
-| **Núcleo y Analítica (`Core/`)** | 14 archivos | `WordMatcherEngine` (799 líneas), `PDFExtractor` (605 líneas), `LearningIntelligenceStore`, `SpeechArticulationEngine`, `VisionOCRService`, `CloudSTTUsageStore` |
-| **Estado e Interfaz (`ViewModels/` + `Views/`)** | 16 archivos | `ReaderViewModel` (+3 extensiones modulares), `PDFKitContainerView`, `SettingsSheet`, `LearningIntelligenceView`, `StealthDiagnosticsHUD` |
-| **Calidad y Pruebas (`PDFTakipTests/` + `UITests`)** | 14 suites | 13 suites de pruebas unitarias y de fiabilidad + automatización de interfaz |
+## 📚 Índice de Documentación
+
+- **[🧭 Arquitectura y DSP de Audio](ES-Arquitectura-y-DSP-de-Audio)** — Cadena DSP de 4 etapas, máquina de estados `WordMatcherEngine`, diagrama de respaldo automático y Vision OCR térmico.
+- **[🎙️ Motores de Voz y Costes](ES-Motores-de-Voz-y-Analisis-de-Costes)** — Comparativa técnica y coste por 100 h de clase de los 9 motores STT + seguimiento de cuotas en vivo.
+- **[🏛️ Modo Gran Auditorio y Tolerancia](ES-Modo-Gran-Auditorio-y-Tolerancia)** — Perfil acústico para salas de 900+ personas, respaldo/restauración reversible y alertas de 4 pulsos.
+- **[👨‍💻 Guía de Desarrollo y Contribución](ES-Guia-de-Desarrollo-y-Contribucion)** — Flujo con `XcodeGen`, cómo añadir un nuevo motor STT, pruebas y HUD de diagnóstico.
+- **[🔒 Seguridad, Privacidad y Pruebas](ES-Seguridad-Privacidad-y-Pruebas)** — Aislamiento en `iOS Keychain`, `PrivacyInfo.xcprivacy`, 13 suites de pruebas y CI/CD + CodeQL.
+- **[🛠️ Solución de Problemas y FAQ](ES-Solucion-de-Problemas-y-FAQ)** — PDFs escaneados, Tarjeta pequeña (PiP), recuperación ante desconexiones y respaldos.

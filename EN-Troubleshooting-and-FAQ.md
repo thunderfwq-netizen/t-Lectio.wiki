@@ -7,17 +7,26 @@
 ---
 # 🛠️ Troubleshooting & FAQ
 
-### Do scanned (image-only) PDFs work?
-Yes. **Vision OCR** runs automatically when a page has no embedded text layer, adapting resolution to iPhone thermal and battery state. Individual unreadable pages offer manual text entry or skip options.
+<details open>
+<summary><b>📄 How are scanned (image-only) PDFs handled?</b></summary>
+<br/>
+Built-in <b>Vision OCR</b> runs automatically on pages without a text layer and adapts resolution to iPhone thermal and battery conditions. Unreadable pages offer manual text entry or skip options.
+</details>
 
-### What happens if my internet drops while using a cloud engine?
-`SpeechPipelineCoordinator` automatically switches to **Apple Speech** in the background without stopping the session.
+<details>
+<summary><b>📡 What happens if my internet drops during cloud STT?</b></summary>
+<br/>
+<code>SpeechPipelineCoordinator</code> automatically falls back to on-device <b>Apple Speech</b> without interrupting your reading session.
+</details>
 
-### Does tracking break when the speaker goes off-script?
-No. `WordMatcherEngine` transitions to `offTextSpeech`, holds the highlight steady, and automatically re-locks when the speaker returns to the PDF text.
+<details>
+<summary><b>🗣️ What if the speaker digresses from the PDF?</b></summary>
+<br/>
+<code>WordMatcherEngine</code> enters <code>offTextSpeech</code>, keeps the highlight steady, and automatically re-locks when the speaker returns to the text.
+</details>
 
-### What is the Stealth Diagnostics HUD?
-A draggable developer telemetry strip showing live RAM, FPS, frame hitches, thermal state, active STT engine tag (`DG-EU`, `SM-RT`, `AAI-3`, `EL-SCR`, etc.), and match latency in milliseconds, with one-tap JSON export.
-
-### How do I move my data to a new iPhone?
-Export a single JSON backup from **Settings → Data & Backup** and import it on the new device. *(API keys are intentionally excluded from backups for security.)*
+<details>
+<summary><b>💾 How do I transfer my data to a new iPhone?</b></summary>
+<br/>
+Export a single JSON backup from <b>Settings → Data &amp; Backup</b> and import it on your new device. API keys are intentionally excluded from backups for security.
+</details>

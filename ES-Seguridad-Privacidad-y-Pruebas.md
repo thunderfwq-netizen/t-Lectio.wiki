@@ -7,19 +7,21 @@
 ---
 # 🔒 Seguridad, Privacidad y Arquitectura de Pruebas
 
-## 🛡️ Modelo de Seguridad y Keychain (`KeychainHelper.swift`)
+> [!CAUTION]
+> Ninguna clave API se incrusta jamás en el código fuente, `Info.plist` ni en copias de seguridad JSON.
 
-- **Cero Secretos Incrustados:** Ninguna clave API se guarda en el código fuente, `Info.plist` ni respaldos JSON.
-- **Actualización Segura (`upsertSecret`):** Intenta `SecItemUpdate` antes de `SecItemAdd`, evitando borrar una clave válida ante errores de escritura.
-- **Aislamiento Local:** Almacenamiento con `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` y `kSecAttrSynchronizable = false`.
-- **Privacidad Offline-First:** El motor local de Apple y el diccionario de iOS funcionan sin conexión; `PrivacyInfo.xcprivacy` declara de forma transparente todo flujo de datos.
+## 🛡️ Aislamiento en iOS Keychain (`KeychainHelper.swift`)
 
-## 🧪 13 Suites de Pruebas Unitarias + Automatización UI
+- **Actualización Atómica (`upsertSecret`):** Ejecuta `SecItemUpdate` antes de `SecItemAdd` para no perder claves válidas ante fallos de escritura.
+- **Solo en el Dispositivo:** `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` y `kSecAttrSynchronizable = false`.
+- **Manifiesto de Privacidad:** `PrivacyInfo.xcprivacy` declara de forma transparente todo uso de almacenamiento local y red.
 
-| Categoría | Suites de Pruebas | Garantías Verificadas |
-| :--- | :--- | :--- |
-| **Emparejamiento e Idioma** | `WordMatcherEngineTests`, `TextNormalizerTests`, `SpeechToleranceTests` | Normalización, distancia fonética, bigramas y control de palabras vacías |
-| **Seguimiento en Vivo** | `RealTimeTrackingQATests`, `TwentyLevelMatrixAndDominoTests`, `EkstremAndTransitionTests` | Deriva en documentos largos, resincronización amplia y retorno tras digresiones |
-| **Audio, Red y Resiliencia** | `AudioAndPiPTests`, `DeepgramReconnectTests`, `CriticalReliabilityAndBackpressureTests` | Reconexión WebSocket, contrapresión (*backpressure*) y ciclo de vida PiP |
-| **App y Persistencia** | `CoreReliabilityTests`, `ReaderViewModelTests`, `LearningIntelligenceTests`, `PersistenceAndVocabTests` | Compatibilidad Codable, respaldo/restauración JSON y vocabulario |
-| **Automatización UI** | `PDFTakipUITests` | Pantallas principales, ajustes e identificadores del HUD de telemetría |
+## 🧪 13 Suites de Pruebas Unitarias + UI
+
+| Categoría | Suites |
+| :--- | :--- |
+| **Emparejamiento e Idioma** | `WordMatcherEngineTests`, `TextNormalizerTests`, `SpeechToleranceTests` |
+| **Seguimiento en Vivo** | `RealTimeTrackingQATests`, `TwentyLevelMatrixAndDominoTests`, `EkstremAndTransitionTests` |
+| **Audio, Red y Resiliencia** | `AudioAndPiPTests`, `DeepgramReconnectTests`, `CriticalReliabilityAndBackpressureTests` |
+| **App y Persistencia** | `CoreReliabilityTests`, `ReaderViewModelTests`, `LearningIntelligenceTests`, `PersistenceAndVocabTests` |
+| **Automatización UI** | `PDFTakipUITests` |

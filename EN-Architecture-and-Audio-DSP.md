@@ -7,59 +7,68 @@
 ---
 # 🧭 System Architecture & Audio DSP Deep Dive
 
-t'Lectio runs a modular 5-stage pipeline that transforms raw microphone audio into millisecond-accurate PDF word highlights.
+> [!NOTE]
+> This page details t'Lectio's real-time audio conditioning, speech alignment state machine, and fail-safe cloud-to-on-device fallback pipeline.
+
+## 1. 4-Stage Classroom Audio DSP (`ClassroomAudioProcessor.swift`)
 
 ```mermaid
-flowchart TB
-    MIC["🎙️ AVAudioEngine Microphone Input"] --> DSP["ClassroomAudioProcessor<br/>120Hz HPF → 250Hz De-Mud → 3.2kHz Boost → AGC + tanh"]
-    DSP --> COORD["SpeechPipelineCoordinator<br/>Generation Lock & Auto-Fallback"]
-    COORD --> APPLE["Apple SpeechAnalyzer / SFSpeechRecognizer<br/>On-Device (Offline)"]
-    COORD --> CLOUD["Deepgram WS & CloudSTTStreamingService<br/>16 kHz Mono PCM16 Live Stream"]
-    APPLE --> NORM["TextNormalizer & SpeechArticulationEngine"]
-    CLOUD --> NORM
-    NORM --> MATCH["WordMatcherEngine<br/>Lookahead (6–14) · Bigram · Wide Resync · offTextSpeech"]
-    MATCH --> UI1["📄 PDFKitContainerView (CALayer Overlay)"]
-    MATCH --> UI2["🔔 TurnAlerts (10s Buffer · 4-Pulse Haptics)"]
-    MATCH --> UI3["🪟 PiPMiniCardManager & FocusReaderView"]
+flowchart LR
+    IN["🎙️ Raw Mic PCM"] --> F1["1. High-Pass Biquad<br/>120 Hz · Q=0.707"]
+    F1 --> F2["2. De-Mud Peaking EQ<br/>250 Hz · -4.5 dB"]
+    F2 --> F3["3. Presence Boost EQ<br/>3.2 kHz · +6.5 dB"]
+    F3 --> F4["4. Adaptive AGC + tanh<br/>5.5x / 8.5x · vDSP"]
+    F4 --> OUT["🔊 Clean 16 kHz Audio"]
+```
+
+| Stage | Filter | Parameters | Acoustic Problem Solved |
+| :---: | :--- | :--- | :--- |
+| **1** | **High-Pass Biquad** | `120 Hz`, `Q = 0.707` | HVAC hum, footsteps, and desk rumble |
+| **2** | **De-Mud Peaking EQ** | `250 Hz`, `-4.5 dB`, `Q = 1.2` | Low-mid boominess in concrete lecture halls |
+| **3** | **Presence Boost EQ** | `3.2 kHz`, `+6.5 dB`, `Q = 1.1` | Consonant clarity critical for speech recognition |
+| **4** | **Adaptive AGC + Soft Limiter** | `5.5x` / `8.5x` (`vDSP_vsmul`) + `tanh` | Lifts distant speakers without hard clipping |
+
+---
+
+## 2. `WordMatcherEngine` State Machine
+
+```mermaid
+stateDiagram-v2
+    [*] --> Tracking: PDF Loaded & Listening
+    Tracking --> Tracking: Bigram / Phonetic Match (Lookahead 6–14)
+    Tracking --> WideResync: Speaker Jumped Ahead (2+ consecutive words)
+    WideResync --> Tracking: Re-locked at 0.85 Confidence
+    Tracking --> OffTextSpeech: No match for offTextDelaySeconds
+    OffTextSpeech --> Tracking: Return to PDF Text Detected
 ```
 
 ---
 
-## 1. 4-Stage Classroom Audio DSP (`ClassroomAudioProcessor.swift`)
+## 3. Fail-Safe Cloud → Apple Speech Auto-Fallback
 
-Before audio reaches any speech recognizer, `ClassroomAudioProcessor` runs a `vDSP`-accelerated 4-stage conditioning chain:
+```mermaid
+sequenceDiagram
+    participant Mic as AVAudioEngine
+    participant Coord as SpeechPipelineCoordinator
+    participant Cloud as Cloud STT (Deepgram / 6 Engines)
+    participant Apple as Apple Speech (Fallback)
 
-| Stage | Filter / Algorithm | Parameters | Acoustic Purpose |
-| :---: | :--- | :--- | :--- |
-| **1** | **High-Pass Biquad** | `120 Hz`, `Q = 0.707` | Eliminates HVAC hum, footsteps, and desk rumble |
-| **2** | **De-Mud Peaking EQ** | `250 Hz`, `-4.5 dB`, `Q = 1.2` | Cuts low-mid reverberant boominess in concrete halls |
-| **3** | **Presence Boost EQ** | `3.2 kHz`, `+6.5 dB`, `Q = 1.1` | Enhances consonant clarity critical for speech recognition |
-| **4** | **Adaptive AGC + Soft Limiter** | `5.5x` (Balanced) / `8.5x` (Ultra-Distant) + `tanh` | Lifts distant speakers smoothly without hard clipping |
-
----
-
-## 2. Word Alignment State Machine (`WordMatcherEngine.swift`)
-
-- **Lookahead Window:** Configurable `6–14` words (automatically widened to `14+` in Classroom Mode). Stop words are capped at 1-word scan to prevent false jumps.
-- **Bigram & Phonetic Scoring:** Prioritizes consecutive 2-word spans (`matchedSpan: 2`) and falls back to `SpeechArticulationEngine` for pronunciation variance.
-- **Wide Resync:** When a speaker skips ahead several sentences, verifies at least 2 consecutive spoken tokens and re-locks at `0.85` confidence.
-- **Off-Text Speech (`offTextSpeech`):** Holds the cursor steady during speaker digressions for `offTextDelaySeconds` and resumes automatically once the text is rejoined.
-- **Rolling Confidence:** Exponentially smoothed (`0.30 * new + 0.70 * previous`) and fed into `t'Lectio Intelligence`.
+    Mic->>Coord: Live PCM16 Buffers
+    Coord->>Cloud: WebSocket / HTTP Stream
+    Cloud-->>Coord: Partial & Final Transcripts
+    Note over Cloud,Coord: Network drop or API error
+    Cloud--xCoord: onConnectionLost(reason)
+    Coord->>Apple: Auto-Authorize & Start Fallback
+    Mic->>Apple: Seamless Audio Handoff
+    Apple-->>Coord: Continuous Transcript Stream
+```
 
 ---
 
-## 3. Thermal- & Battery-Adaptive Vision OCR (`VisionOCRService.swift`)
+## 4. Thermal- & Battery-Adaptive Vision OCR (`VisionOCRService.swift`)
 
-| Device Thermal State | Max Dimension | Scale (`baseScale`) | Vision Level |
+| `ProcessInfo.ThermalState` | Max Dimension | Scale (`baseScale`) | Vision Level |
 | :--- | :---: | :---: | :--- |
 | **Nominal** | `2000 px` | `2.0x` | `.accurate` |
-| **Fair / Low Power Mode** | `1500 px` | `1.60x` | `.accurate` |
+| **Fair / Low Power** | `1500 px` | `1.60x` | `.accurate` |
 | **Serious / Critical** | `1280 px` | `1.35x` | `.fast` |
-
-OCR tokens are cached per document ID so reopened scanned PDFs load instantaneously.
-
----
-
-## 4. Zero-Annotation PDF Overlay (`PDFKitContainerView.swift`)
-
-Instead of mutating `PDFAnnotation` objects on every word (which triggers full page redraws and frame hitches), t'Lectio renders highlights on a dedicated `CALayer` overlay with a 3-second manual scroll guard.

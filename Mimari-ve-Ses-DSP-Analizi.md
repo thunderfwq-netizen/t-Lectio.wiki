@@ -7,63 +7,79 @@
 ---
 # 🧭 Sistem Mimarisi ve Ses DSP Analizi
 
-t'Lectio, sesin mikrofondan alınıp PDF sayfasında milisaniyeler içinde kelime vurgusuna dönüşmesine kadar 5 bağımsız katmandan geçen modüler bir boru hattı kullanır.
+> [!NOTE]
+> Bu sayfa, t'Lectio'nun mikrofon girişinden PDF ekranındaki `CALayer` vurgusuna kadar çalışan gerçek zamanlı ses ve eşleştirme boru hattını açıklar.
+
+## 1. 4 Aşamalı Sınıf Sesi DSP Zinciri (`ClassroomAudioProcessor.swift`)
 
 ```mermaid
-flowchart TB
-    MIC["🎙️ AVAudioEngine Mikrofon Girişi"] --> DSP["ClassroomAudioProcessor<br/>120Hz HPF → 250Hz De-Mud → 3.2kHz Boost → AGC + tanh"]
-    DSP --> COORD["SpeechPipelineCoordinator<br/>Nesil (Generation) Kilidi & Otomatik Yedekleme"]
-    COORD --> APPLE["Apple SpeechAnalyzer / SFSpeechRecognizer<br/>Cihaz İçi (Çevrimdışı)"]
-    COORD --> CLOUD["Deepgram WS & CloudSTTStreamingService<br/>16 kHz Mono PCM16 Canlı Akış"]
-    APPLE --> NORM["TextNormalizer & SpeechArticulationEngine"]
-    CLOUD --> NORM
-    NORM --> MATCH["WordMatcherEngine<br/>Lookahead (6–14) · Bigram · Wide Resync · offTextSpeech"]
-    MATCH --> UI1["📄 PDFKitContainerView (CALayer Overlay)"]
-    MATCH --> UI2["🔔 TurnAlerts (10sn Tampon · 4 Darbe Titreşim)"]
-    MATCH --> UI3["🪟 PiPMiniCardManager & FocusReaderView"]
+flowchart LR
+    IN["🎙️ Ham Mikrofon PCM"] --> F1["1. High-Pass Biquad<br/>120 Hz · Q=0.707"]
+    F1 --> F2["2. De-Mud Peaking EQ<br/>250 Hz · -4.5 dB"]
+    F2 --> F3["3. Presence Boost EQ<br/>3.2 kHz · +6.5 dB"]
+    F3 --> F4["4. Adaptif AGC + tanh<br/>5.5x / 8.5x · vDSP"]
+    F4 --> OUT["🔊 Temiz 16 kHz Ses Akışı"]
+```
+
+| Aşama | Filtre | Parametre | Çözdüğü Akustik Sorun |
+| :---: | :--- | :--- | :--- |
+| **1** | **High-Pass Biquad** | `120 Hz`, `Q = 0.707` | Klima, ayak sesi ve masa titreşimi uğultusu |
+| **2** | **De-Mud Peaking EQ** | `250 Hz`, `-4.5 dB`, `Q = 1.2` | Beton sınıf ve amfilerdeki boğuk alt-orta yankı |
+| **3** | **Presence Boost EQ** | `3.2 kHz`, `+6.5 dB`, `Q = 1.1` | Konuşma anlaşılırlığını belirleyen ünsüz netliği |
+| **4** | **Adaptif AGC + Soft Limiter** | `5.5x` / `8.5x` (`vDSP_vsmul`) + `tanh` | Arka sıradaki kısık sesleri kırpma yapmadan yükseltme |
+
+---
+
+## 2. `WordMatcherEngine` Durum Makinesi
+
+```mermaid
+stateDiagram-v2
+    [*] --> Tracking: PDF Yüklendi & Dinleme Başladı
+    Tracking --> Tracking: Bigram / Fonetik Eşleşme (Lookahead 6–14)
+    Tracking --> WideResync: Konuşmacı İleri Atladı (2+ ardışık kelime)
+    WideResync --> Tracking: 0.85 Güvenle Yeni Satıra Kilitlendi
+    Tracking --> OffTextSpeech: offTextDelaySeconds boyunca eşleşme yok
+    OffTextSpeech --> Tracking: PDF Metnine Dönüş Algılandı
+```
+
+<details>
+<summary><b>🔬 Eşleştirme Motoru Teknik Parametreleri (WordMatcherEngine.swift)</b></summary>
+<br/>
+
+- **İleri Bakış Penceresi:** `6–14` kelime (Sınıf Modunda en az `14`).
+- **Stop-Word Koruması:** Sık geçen bağlaçlarda tarama `1` kelimeyle sınırlandırılarak hatalı sıçramalar önlenir.
+- **Üstel Güven Ortalaması:** `rollingMatchConfidence = 0.30 * yeni + 0.70 * önceki`.
+- **Sıfır-Annotation Vurgu:** `PDFKitContainerView.swift`, `PDFAnnotation` yerine özel `CALayer` kullanır; elle kaydırma yapıldığında 3 saniyelik manuel kaydırma koruması devreye girer.
+
+</details>
+
+---
+
+## 3. Kesintisiz Bulut → Apple Speech Yedek Geçişi (`SpeechPipelineCoordinator.swift`)
+
+```mermaid
+sequenceDiagram
+    participant Mic as AVAudioEngine
+    participant Coord as SpeechPipelineCoordinator
+    participant Cloud as Bulut STT (Deepgram / 6 Motor)
+    participant Apple as Apple Speech (Yedek)
+
+    Mic->>Coord: Canlı PCM16 Tamponları
+    Coord->>Cloud: WebSocket / HTTP Ses Akışı
+    Cloud-->>Coord: Kısmi & Kesin Transkript
+    Note over Cloud,Coord: Ağ kesintisi veya API hatası
+    Cloud--xCoord: onConnectionLost(reason)
+    Coord->>Apple: Otomatik Yetki & Yedek Başlatma
+    Mic->>Apple: Kesintisiz Ses Devri
+    Apple-->>Coord: Transkript Akışı Devam Eder
 ```
 
 ---
 
-## 1. 4 Aşamalı Sınıf Sesi DSP Zinciri (`ClassroomAudioProcessor.swift`)
+## 4. Termal ve Pil Duyarlı Vision OCR (`VisionOCRService.swift`)
 
-Standart mikrofon girişi büyük sınıflarda klima uğultusu, sıra gürültüsü ve tavan yankısı yüzünden konuşma tanıma doğruluğunu düşürür. t'Lectio, ses tamponlarını STT motoruna göndermeden önce `Accelerate / vDSP` hızlandırmalı 4 aşamalı zincirden geçirir:
-
-| Aşama | Filtre / Algoritma | Parametre | Akustik Görev |
-| :---: | :--- | :--- | :--- |
-| **1** | **High-Pass Biquad** | `120 Hz`, `Q = 0.707` | Klima, ayak sesi, masa vurması ve düşük frekanslı uğultuyu keser |
-| **2** | **De-Mud Peaking EQ** | `250 Hz`, `-4.5 dB`, `Q = 1.2` | Amfi ve beton sınıf duvarlarından dönen boğuk alt-orta yankıyı temizler |
-| **3** | **Presence Boost EQ** | `3.2 kHz`, `+6.5 dB`, `Q = 1.1` | Konuşma anlaşılırlığını belirleyen ünsüz harfleri (s, ş, t, k, ç, f) netleştirir |
-| **4** | **Adaptif AGC + Soft Limiter** | `5.5x` (Dengeli) / `8.5x` (Ultra Uzak) + `tanh` | Arka sıralardaki düşük sesleri kırpma (clipping) yapmadan normalize eder |
-
----
-
-## 2. Kelime Eşleştirme Durum Makinesi (`WordMatcherEngine.swift`)
-
-`WordMatcherEngine`, canlı gelen kısmi (partial) ve kesin (final) transkriptleri PDF'in önceden çıkarılmış `WordToken` dizisiyle hizalar:
-
-- **İleri Bakış Penceresi (Lookahead):** Varsayılan `6–14` kelime aralığındadır; Sınıf Modunda en az `14` kelimeye genişletilir. Sık geçen bağlaç/edatlarda (*stop words*) yanlış sıçramayı önlemek için tarama `1` kelimeyle sınırlandırılır.
-- **Bigram ve Fonetik Skorlama:** Tekil kelime yerine ardışık ikili kelime (`matchedSpan: 2`) eşleşmelerine öncelik verir; harf karışıklığı ve telaffuz farklarında `SpeechArticulationEngine` devreye girer.
-- **Geniş Yeniden Yakalama (Wide Resync):** Konuşmacı birkaç cümle ileri atladığında ardışık en az 2 kelimeyi doğrulayarak `0.85` güven eşiğiyle otomatik yeni satıra kilitlenir.
-- **PDF Dışı Konuşma (`offTextSpeech`):** Konuşmacı metinden ayrılıp kendi yorumunu yaptığında motor takibi bozmaz, `offTextDelaySeconds` süresi kadar bekler ve metne dönüldüğünde kaldığı yerden devam eder.
-- **Kayan Güven Ortalaması:** Her eşleşmede üstel ağırlıklı güven puanı (`0.30 * yeni + 0.70 * önceki`) güncellenir ve `t'Lectio Intelligence` raporuna aktarılır.
-
----
-
-## 3. Termal ve Pil Duyarlı Vision OCR (`VisionOCRService.swift`)
-
-Taranmış (görüntü tabanlı) PDF'ler işlenirken iPhone'un aşırı ısınmasını ve pil tüketimini önlemek için `ProcessInfo.processInfo.thermalState` dinamik olarak izlenir:
-
-| Cihaz Termal Durumu | Maks. Kenar Boyutu | Ölçek (`baseScale`) | Vision Seviyesi |
+| `ProcessInfo.ThermalState` | Maks. Çözünürlük | Ölçek (`baseScale`) | Vision Seviyesi |
 | :--- | :---: | :---: | :--- |
-| **Nominal (Serin)** | `2000 px` | `2.0x` | `.accurate` |
-| **Fair / Düşük Güç Modu** | `1500 px` | `1.60x` | `.accurate` |
-| **Serious / Critical (Sıcak)** | `1280 px` | `1.35x` | `.fast` |
-
-Çıkarılan OCR token'ları belge kimliğine göre önbelleğe alınır; aynı PDF tekrar açıldığında sıfır bekleme ile yüklenir.
-
----
-
-## 4. Sıfır-Annotation PDF Vurgulama (`PDFKitContainerView.swift`)
-
-Standart `PDFAnnotation` eklemek/silmek her kelimede PDF sayfasının yeniden çizilmesine ve kare atlamasına (hitch) yol açar. t'Lectio bunun yerine PDFKit üzerine binen özel bir `CALayer` katmanı kullanır; kullanıcı sayfayı elle kaydırdığında 3 saniyelik manuel kaydırma koruması otomatik kaydırmayı nazikçe duraklatır.
+| **Nominal** | `2000 px` | `2.0x` | `.accurate` |
+| **Fair / Düşük Güç** | `1500 px` | `1.60x` | `.accurate` |
+| **Serious / Critical** | `1280 px` | `1.35x` | `.fast` |

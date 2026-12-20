@@ -5,25 +5,29 @@
 </div>
 
 ---
-# t'Lectio Technical Documentation & Wiki
+<div align="center">
+<img src="https://raw.githubusercontent.com/thunderfwq-netizen/t-Lectio/main/.github/assets/hero-dark-en.png" width="100%" alt="t'Lectio Wiki">
+</div>
 
-**t'Lectio** is a native iOS (SwiftUI / iOS 18+) real-time voice-driven PDF reading assistant built for university lectures, 900+ seat amphitheaters, seminars, and long academic reading sessions — featuring live speech alignment, thermal-aware OCR, and background turn alerts.
+<br/>
 
-## 📚 Documentation Map
+> [!TIP]
+> **New to t'Lectio?** Start offline with zero setup using **Apple On-Device** speech recognition, or plug in any of **7 live cloud STT engines** in one tap for reverberant lecture halls.
 
-| Guide | What's Inside |
-| :--- | :--- |
-| **[🧭 Architecture & Audio DSP](EN-Architecture-and-Audio-DSP)** | 4-stage Biquad/AGC classroom audio DSP, `WordMatcherEngine` state machine, thermal-adaptive Vision OCR, and zero-annotation `CALayer` PDF rendering |
-| **[🎙️ Speech Engines & Cost Analysis](EN-Speech-Engines-and-Cost-Analysis)** | Deep comparison of all 9 STT engines (protocols, free credits, 100-hour lecture cost) + single-engine key UX and live spend tracking |
-| **[🏛️ Amphitheater Mode & Tolerance](EN-Amphitheater-Mode-and-Tolerance)** | Acoustic design for 900+ seat halls, snapshot/restore mode architecture, 10s/36-word phonetic trigger buffer, and tolerance sliders |
-| **[🔒 Security, Privacy & Testing](EN-Security-Privacy-and-Testing)** | `iOS Keychain` security model, offline-first data flow, 13 unit test suites + UI tests, and GitHub Actions + CodeQL pipeline |
-| **[🛠️ Troubleshooting & FAQ](EN-Troubleshooting-and-FAQ)** | Scanned PDFs (OCR), background Mini Card (PiP), disconnect auto-fallback, and common questions |
+## 🎯 Choose Your Path
 
-## ⚡ Codebase Architecture at a Glance
+| Use Case | Recommended Setup | Guide |
+| :--- | :--- | :--- |
+| **Quiet room / Offline study** | Apple Next-Gen + Standard Tolerance | [🛠️ Troubleshooting & FAQ](EN-Troubleshooting-and-FAQ) |
+| **900+ seat amphitheater / hall** | Large Amphitheater Mode + Deepgram / Speechmatics | [🏛️ Amphitheater Mode & Tolerance](EN-Amphitheater-Mode-and-Tolerance) |
+| **Free cloud credits & spend cap** | 9-engine cost matrix + Live Spend Limit | [🎙️ Speech Engines & Cost Analysis](EN-Speech-Engines-and-Cost-Analysis) |
+| **Contributing / Adding an engine** | XcodeGen + 13 Unit Test Suites + Stealth HUD | [👨‍💻 Developer & Contributor Guide](EN-Developer-and-Contributor-Guide) |
 
-| Layer | Files | Core Components |
-| :--- | :---: | :--- |
-| **Audio & Streaming (`Audio/`)** | 8 files | `ClassroomAudioProcessor`, `SpeechPipelineCoordinator`, `DeepgramWebSocketService`, `CloudSTTStreamingService`, `PiPMiniCardManager` |
-| **Core & Analytics (`Core/`)** | 14 files | `WordMatcherEngine` (799 lines), `PDFExtractor` (605 lines), `LearningIntelligenceStore`, `SpeechArticulationEngine`, `VisionOCRService`, `CloudSTTUsageStore` |
-| **State & UI (`ViewModels/` + `Views/`)** | 16 files | `ReaderViewModel` (+3 modular extensions), `PDFKitContainerView`, `SettingsSheet`, `LearningIntelligenceView`, `StealthDiagnosticsHUD` |
-| **Quality & Tests (`PDFTakipTests/` + `UITests`)** | 14 suites | 13 comprehensive unit & reliability test suites + end-to-end UI automation |
+## 📚 Documentation Index
+
+- **[🧭 Architecture & Audio DSP](EN-Architecture-and-Audio-DSP)** — 4-stage Biquad/AGC DSP chain, `WordMatcherEngine` state machine, auto-fallback sequence diagram, and thermal-adaptive Vision OCR.
+- **[🎙️ Speech Engines & Cost Analysis](EN-Speech-Engines-and-Cost-Analysis)** — Technical & 100-hour lecture cost comparison across all 9 STT engines + live quota tracking.
+- **[🏛️ Amphitheater Mode & Tolerance](EN-Amphitheater-Mode-and-Tolerance)** — Acoustic profile for 900+ seat halls, reversible snapshot/restore architecture, and 4-pulse turn alerts.
+- **[👨‍💻 Developer & Contributor Guide](EN-Developer-and-Contributor-Guide)** — `XcodeGen` workflow, adding a new cloud STT provider, running tests, and Stealth Diagnostics HUD.
+- **[🔒 Security, Privacy & Testing](EN-Security-Privacy-and-Testing)** — `iOS Keychain` isolation, `PrivacyInfo.xcprivacy`, 13 unit test suites, and CI/CD + CodeQL.
+- **[🛠️ Troubleshooting & FAQ](EN-Troubleshooting-and-FAQ)** — Scanned PDFs, background PiP Mini Card, disconnect recovery, and backup portability.

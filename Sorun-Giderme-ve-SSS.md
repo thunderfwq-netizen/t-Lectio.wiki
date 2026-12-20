@@ -7,20 +7,32 @@
 ---
 # 🛠️ Sorun Giderme ve Sık Sorulan Sorular
 
-### 1. Taranmış (görüntü) PDF'ler çalışıyor mu?
-Evet. Metin katmanı olmayan sayfalarda **Vision OCR** otomatik devreye girer. El yazısı veya çok düşük çözünürlük nedeniyle okunamayan tekil sayfalar için manuel metin ekleme veya sayfayı atlama penceresi açılır.
+<details open>
+<summary><b>📄 Taranmış (görüntü) PDF'ler nasıl işlenir?</b></summary>
+<br/>
+Metin katmanı olmayan sayfalarda yerleşik <b>Vision OCR</b> otomatik çalışır ve cihaz ısısına göre çözünürlüğü uyarlar. Okunamayan tekil sayfalar için manuel metin ekleme veya sayfayı atlama seçeneği açılır.
+</details>
 
-### 2. Bulut motorunda internet koparsa ne olur?
-`SpeechPipelineCoordinator`, bağlantı koptuğunda oturumu kapatmaz; mikrofondan gelen akışı kesmeden otomatik olarak **Apple Speech** yedek motoruna geçirir ve durum bandında bilgi verir.
+<details>
+<summary><b>📡 Bulut motorunda internet koparsa ne olur?</b></summary>
+<br/>
+<code>SpeechPipelineCoordinator</code> oturumu kapatmadan otomatik olarak cihaz içi <b>Apple Speech</b> yedek motoruna geçer.
+</details>
 
-### 3. Konuşmacı PDF dışına çıkıp sohbet ederse vurgu kayar mı?
-Hayır. `WordMatcherEngine` eşleşme bulamadığında `offTextSpeech` durumuna geçip vurguyu sabitler. Konuşmacı metne döndüğünde otomatik yakalar.
+<details>
+<summary><b>🗣️ Konuşmacı PDF dışına çıkıp sohbet ederse vurgu bozulur mu?</b></summary>
+<br/>
+Hayır. <code>WordMatcherEngine</code> <code>offTextSpeech</code> durumuna geçip vurguyu sabitler ve konuşmacı metne döndüğünde otomatik yakalar.
+</details>
 
-### 4. Arka planda (başka uygulamadayken) takip ve sıra uyarısı çalışır mı?
-Evet. **Küçük Kart (PiP)** açıkken başka uygulamalarda gezinirken akışı izleyebilir, adın veya tetik kelimen duyulduğunda titreşim ve yerel bildirimle tek dokunuşta metne dönebilirsin.
+<details>
+<summary><b>🪟 Başka uygulamadayken sıra uyarısı çalışır mı?</b></summary>
+<br/>
+Evet. <b>Küçük Kart (PiP)</b> aktifken başka uygulamalarda gezinirken akışı takip edebilir, adın veya tetik kelimen duyulduğunda titreşim ve bildirimle tek dokunuşta geri dönebilirsin.
+</details>
 
-### 5. Gizli Performans/Telemetri şeridi (Stealth HUD) nedir?
-Geliştirici ve canlı testler için RAM, FPS, frame hitch, ısı durumu, aktif ses motoru kısaltması (`DG-EU`, `SM-RT`, `AAI-3`, `EL-SCR` vb.) ve eşleştirme gecikmesini milisaniye cinsinden gösteren sürüklenebilir teşhis şerididir; JSON olarak panoya kopyalanabilir.
-
-### 6. Verilerimi yeni bir iPhone'a nasıl taşırım?
-**Ayarlar → Veri ve Yedekleme** bölümünden tüm okuma geçmişini, kelime defterini, `t'Lectio Intelligence` istatistiklerini ve tercihlerini tek bir JSON dosyası olarak dışa aktarıp yeni cihazda geri yükleyebilirsin. *(Güvenlik nedeniyle API anahtarları yedek dosyasına dahil edilmez.)*
+<details>
+<summary><b>💾 Verilerimi yeni iPhone'a nasıl taşırım?</b></summary>
+<br/>
+<b>Ayarlar → Veri ve Yedekleme</b> üzerinden tek dosyalık JSON yedeğini dışa aktarıp yeni cihazda içe aktarabilirsin. Güvenlik gereği API anahtarları yedek dosyasına dahil edilmez.
+</details>

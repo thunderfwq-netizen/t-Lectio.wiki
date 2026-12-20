@@ -7,24 +7,15 @@
 ---
 # 🏛️ Large Amphitheater Mode (900+ Seats) & Tolerance
 
-Large 900+ seat lecture halls introduce long reverberation times (`RT60 > 1.5s`) and low signal-to-noise ratios. **Large Amphitheater Mode** is an independent toggle designed specifically for these acoustics without modifying core engines.
+> [!TIP]
+> Large Amphitheater Mode never overwrites your personal setup permanently: enabling it saves a JSON snapshot of your `AppSettings`, and disabling it restores every setting automatically.
 
-## 🔄 Reversible Snapshot / Restore Architecture
+## 🔄 Standard vs. Large Amphitheater Profile
 
-When `ReaderViewModel.setAmphitheaterMode(true)` is enabled:
-1. Your current `AppSettings` are serialized as a JSON snapshot into `UserDefaults`.
-2. Amphitheater parameters activate atomically:
-   - `classroomModeEnabled = true`, `classroomSensitivity = .ultraDistant` (`8.5x` AGC)
-   - `enableHardwareNoiseSuppression = true`
-   - `speechTolerance = .articulatory` + tuned amphitheater values (`maxSkippedWords = 4`, `strictnessLevel = 0.70`, `offTextDelaySeconds = 6.0`)
-   - `wideResyncEnabled = true`, `lookaheadWindowSize = 20`, `keepScreenAwake = true`
-3. Turning the mode off restores your exact previous personal settings.
-
-## 🔔 Smart Turn & Name Alert Comparison
-
-| Parameter | Standard Mode | Large Amphitheater Mode (900+ Seats) |
+| Component | Standard Mode | Large Amphitheater Mode (900+ Seats) |
 | :--- | :---: | :---: |
-| **Rolling Trigger Buffer** | `6.0 s` / `24 words` | `10.0 s` / `36 words` |
-| **Phonetic Rescue Threshold** | Exact / close match | `phoneticSimilarity >= 0.78` |
-| **Haptic Pattern** | Single strong alert | **4-pulse** haptic burst |
-| **Alert Banner Duration** | `6.0 s` | `8.0 s` |
+| **Distant Audio Gain (AGC)** | Off / Balanced (`5.5x`) | Ultra-Distant (`8.5x`) + Hardware Noise Suppression |
+| **Lookahead & Resync** | `6–14` words | `20` words + Wide Resync Enabled |
+| **Match Threshold / Skip** | User-configured | `0.70` threshold · `4` word skips · `6.0 s` off-text delay |
+| **Trigger / Name Buffer** | `6.0 s` / `24 words` | `10.0 s` / `36 words` + `phoneticSimilarity >= 0.78` |
+| **Haptics & Alert Banner** | Single alert · `6.0 s` | **4-pulse** haptic burst · `8.0 s` persistent banner |

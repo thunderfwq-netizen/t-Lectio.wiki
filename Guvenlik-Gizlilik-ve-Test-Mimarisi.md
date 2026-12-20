@@ -7,27 +7,23 @@
 ---
 # 🔒 Güvenlik, Gizlilik ve Test Mimarisi
 
-## 🛡️ Güvenlik ve Keychain Modeli (`KeychainHelper.swift`)
+> [!CAUTION]
+> API anahtarları hiçbir zaman kaynak koda, `Info.plist` dosyasına veya dışa aktarılan JSON yedeklerine yazılmaz.
 
-- **Sıfır Gömülü Sır:** Hiçbir API anahtarı kaynak koda, `Info.plist` dosyasına veya JSON yedeklerine yazılmaz.
-- **Güvenli Güncelleme (`upsertSecret`):** Önce `SecItemUpdate`, kayıt yoksa `SecItemAdd` çağrılır; yazım hatasında mevcut çalışan anahtar asla silinmez.
-- **Cihaz İçi İzolasyon:** Tüm anahtarlar `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` ve `kSecAttrSynchronizable = false` ile saklanır (iCloud'a veya başka cihazlara sızmaz).
-- **Şeffaf Veri Akışı:** Apple Cihaz İçi motoru ve sistem sözlüğü %100 çevrimdışı çalışır. Gemini API yalnızca kullanıcı açtığında seçili kelime ve cümle bağlamını gönderir (`PrivacyInfo.xcprivacy` eksiksizdir).
+## 🛡️ iOS Keychain Güvenlik Modeli (`KeychainHelper.swift`)
 
----
+- **Güvenli Güncelleme (`upsertSecret`):** Önce `SecItemUpdate`, yoksa `SecItemAdd` çağırır; yazım hatasında mevcut geçerli anahtar silinmez.
+- **Cihaz İzolasyonu:** `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` + `kSecAttrSynchronizable = false` ile iCloud'a veya başka cihazlara senkronize edilmez.
+- **Gizlilik Bildirimi:** `PrivacyInfo.xcprivacy` tüm yerel depolama ve ağ kullanımlarını eksiksiz beyan eder.
 
 ## 🧪 13 Birim Test Paketi + UI Otomasyonu
 
-| Test Kategorisi | Paketler | Doğrulanan Kritik Davranışlar |
-| :--- | :--- | :--- |
-| **Eşleştirme & Dil** | `WordMatcherEngineTests`, `TextNormalizerTests`, `SpeechToleranceTests` | Türkçe/İngilizce normalizasyon, fonetik mesafe, bigram, stop-word kilidi |
-| **Gerçek Zamanlı Takip** | `RealTimeTrackingQATests`, `TwentyLevelMatrixAndDominoTests`, `EkstremAndTransitionTests` | Uzun belge kayması, geniş resync, hızlı geçişler, metin dışı konuşma dönüşü |
-| **Ses, Ağ & Dayanıklılık** | `AudioAndPiPTests`, `DeepgramReconnectTests`, `CriticalReliabilityAndBackpressureTests` | WebSocket yeniden bağlanma, geri basınç (backpressure), PiP yaşam döngüsü |
-| **Uygulama & Kalıcılık** | `CoreReliabilityTests`, `ReaderViewModelTests`, `LearningIntelligenceTests`, `PersistenceAndVocabTests` | Codable geriye dönük uyumluluk, JSON yedekleme/geri yükleme, kelime defteri |
-| **UI Otomasyonu** | `PDFTakipUITests` | Ana ekran, kütüphane, ayarlar, gizli telemetri HUD erişilebilirlik kimlikleri |
+| Kategori | Test Paketleri |
+| :--- | :--- |
+| **Eşleştirme & Dil** | `WordMatcherEngineTests`, `TextNormalizerTests`, `SpeechToleranceTests` |
+| **Gerçek Zamanlı Takip** | `RealTimeTrackingQATests`, `TwentyLevelMatrixAndDominoTests`, `EkstremAndTransitionTests` |
+| **Ses, Ağ & Dayanıklılık** | `AudioAndPiPTests`, `DeepgramReconnectTests`, `CriticalReliabilityAndBackpressureTests` |
+| **Uygulama & Kalıcılık** | `CoreReliabilityTests`, `ReaderViewModelTests`, `LearningIntelligenceTests`, `PersistenceAndVocabTests` |
+| **UI Otomasyonu** | `PDFTakipUITests` |
 
-## ⚙️ CI/CD ve Statik Analiz
-
-- **`.github/workflows/build-ios.yml`:** Her `push` ve `pull_request` adımında `XcodeGen` ile projeyi üretir, testleri çalıştırır ve dağıtıma hazır imzasız `.ipa` paketini üretir.
-- **`.github/workflows/codeql.yml`:** Swift kod tabanında otomatik statik güvenlik taraması yürütür.
-- **`.swiftformat` & `.swiftlint.yml`:** Kod stili ve tutarlılık kurallarını korur.
+CI/CD boru hattı (`.github/workflows/build-ios.yml` + `codeql.yml`) her push ve PR'da projeyi derler, testleri çalıştırır, statik güvenlik taraması yapar ve imzasız `.ipa` üretir.

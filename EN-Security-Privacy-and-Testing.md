@@ -7,19 +7,21 @@
 ---
 # 🔒 Security, Privacy & Testing Architecture
 
-## 🛡️ Keychain & Privacy Model (`KeychainHelper.swift`)
+> [!CAUTION]
+> API keys are never embedded in source code, `Info.plist`, or exported JSON backups.
 
-- **Zero Hardcoded Secrets:** API keys are never stored in source code, `Info.plist`, or JSON backups.
-- **Safe Upsert (`upsertSecret`):** Uses `SecItemUpdate` first and falls back to `SecItemAdd` so a write failure never wipes an existing valid key.
-- **Device-Only Isolation:** Stored with `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` and `kSecAttrSynchronizable = false`.
-- **Offline-First:** Apple on-device STT and the iOS system dictionary work completely offline; `PrivacyInfo.xcprivacy` declares all data usage transparently.
+## 🛡️ iOS Keychain Isolation (`KeychainHelper.swift`)
+
+- **Atomic Upsert (`upsertSecret`):** Calls `SecItemUpdate` before `SecItemAdd` so failed writes never erase an existing working key.
+- **Device-Only Storage:** Stored with `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` and `kSecAttrSynchronizable = false`.
+- **Privacy Manifest:** `PrivacyInfo.xcprivacy` transparently declares all local storage and network behavior.
 
 ## 🧪 13 Unit Test Suites + UI Automation
 
-| Category | Test Suites | Verified Guarantees |
-| :--- | :--- | :--- |
-| **Matching & Language** | `WordMatcherEngineTests`, `TextNormalizerTests`, `SpeechToleranceTests` | Normalization, phonetic similarity, bigrams, stop-word guards |
-| **Real-Time Tracking** | `RealTimeTrackingQATests`, `TwentyLevelMatrixAndDominoTests`, `EkstremAndTransitionTests` | Long-doc drift, wide resync, rapid jumps, off-text recovery |
-| **Audio, Network & Resilience** | `AudioAndPiPTests`, `DeepgramReconnectTests`, `CriticalReliabilityAndBackpressureTests` | WebSocket reconnect, backpressure, PiP lifecycle |
-| **App & Persistence** | `CoreReliabilityTests`, `ReaderViewModelTests`, `LearningIntelligenceTests`, `PersistenceAndVocabTests` | Codable backward compatibility, JSON backup/restore, vocabulary |
-| **UI Automation** | `PDFTakipUITests` | Core views, settings, stealth telemetry HUD identifiers |
+| Category | Suites |
+| :--- | :--- |
+| **Matching & Language** | `WordMatcherEngineTests`, `TextNormalizerTests`, `SpeechToleranceTests` |
+| **Real-Time Tracking** | `RealTimeTrackingQATests`, `TwentyLevelMatrixAndDominoTests`, `EkstremAndTransitionTests` |
+| **Audio, Network & Resilience** | `AudioAndPiPTests`, `DeepgramReconnectTests`, `CriticalReliabilityAndBackpressureTests` |
+| **App & Persistence** | `CoreReliabilityTests`, `ReaderViewModelTests`, `LearningIntelligenceTests`, `PersistenceAndVocabTests` |
+| **UI Automation** | `PDFTakipUITests` |
