@@ -21,3 +21,19 @@ Tapping the version row in Settings **5 times** reveals a compact diagnostics ov
 | 10-page PDF + Apple On-Device | *(Pending device run)* | — | — | — | — | — | — |
 | 120-page PDF + Deepgram Nova-3 | *(Pending device run)* | — | — | — | — | — | — |
 | Amphitheater Mode + Background PiP | *(Pending device run)* | — | — | — | — | — | — |
+
+## Verified Physical Device Benchmarks — iPhone 15 (`iPhone15,4`)
+
+Measured on **iPhone 15 (`iPhone15,4`, iOS 27.0, 5 GB RAM, 60 Hz)** on December 20, 2026 using the built-in On-Device Benchmark Suite and a real 316-page (99,471-word / 19,194-sentence) Turkish novel PDF:
+
+| Benchmark / Scenario | Measured Result | Status |
+| :--- | :--- | :--- |
+| 500-Word Sequential Matching | `500/500` · Avg **`0.011 ms`** · P95 **`0.015 ms`** | Pass |
+| 22 Noisy / Accented / TR-EN Suite | **`22/22`** matched (Max Tolerance) | Pass |
+| `isFinal` Guard & 45s Silence Recovery | Partial guard + `offTextSpeech` + resume verified | Pass |
+| 10-Page PDFKit Extraction & Memory | 1,440 words · **`64.7 ms`** · **`+1.2 MB`** | Pass |
+| 316-Page / 99,471-Word Live Tracking (132s, Apple On-Device) | Peak **`168.6 MB`** → Paused **`125.4 MB`** (`delta: 0 MB`) · **`60 FPS`** · Thermal: **Normal** | Pass |
+
+| Built-in Hardware Benchmark Suite (4/4) | Live Telemetry HUD (316 Pages · 60 FPS) |
+| :---: | :---: |
+| <img src="assets/screenshots/device-benchmark-iphone15.jpg" width="260" alt="iPhone 15 Hardware Benchmarks" /> | <img src="assets/screenshots/telemetry-hud-reader.jpg" width="260" alt="t'Lectio Live Telemetry HUD" /> |
