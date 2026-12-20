@@ -32,3 +32,7 @@
 - Her bulut motoru için dinleme süresi saniye saniye kaydedilir ve saatlik tarifeyle tahmini `$` harcama anlık hesaplanır.
 - **Harcama Uyarı Limiti** adımından `$5` aralıklarla özel tavan koyabilir veya `0` bırakarak ücretsiz kota çubuğunu izleyebilirsin.
 - **ElevenLabs Scribe** için **Canlı Krediyi Sorgula** düğmesi `/v1/user/subscription` üzerinden gerçek kalan krediyi çeker; diğer tüm motorlarda tek dokunuşla resmi **Fatura / Kota Paneli** açılır.
+
+---
+> **Son güncelleme:** Aralık 2026 — Fiyatlar sağlayıcılar tarafından değiştirilebilir; güncel tarifeler için resmi fiyat sayfalarını kontrol edin:
+> [Deepgram](https://deepgram.com/pricing) · [Speechmatics](https://www.speechmatics.com/pricing) · [AssemblyAI](https://www.assemblyai.com/pricing) · [Google Cloud STT](https://cloud.google.com/speech-to-text/pricing) · [Gladia](https://www.gladia.io/pricing) · [Azure AI Speech](https://azure.microsoft.com/pricing/details/cognitive-services/speech-services/) · [ElevenLabs](https://elevenlabs.io/pricing)

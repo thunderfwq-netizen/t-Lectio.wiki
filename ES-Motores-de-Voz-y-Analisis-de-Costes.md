@@ -26,3 +26,7 @@
 
 > [!TIP]
 > Combinando los créditos iniciales de Deepgram, Speechmatics, AssemblyAI, Gladia y Google Cloud se superan las **1.600 horas** gratuitas de transcripción en vivo.
+
+---
+> **Última actualización:** Diciembre 2026 — Las tarifas pueden cambiar; consulta los precios vigentes en las páginas oficiales:
+> [Deepgram](https://deepgram.com/pricing) · [Speechmatics](https://www.speechmatics.com/pricing) · [AssemblyAI](https://www.assemblyai.com/pricing) · [Google Cloud STT](https://cloud.google.com/speech-to-text/pricing) · [Gladia](https://www.gladia.io/pricing) · [Azure AI Speech](https://azure.microsoft.com/pricing/details/cognitive-services/speech-services/) · [ElevenLabs](https://elevenlabs.io/pricing)

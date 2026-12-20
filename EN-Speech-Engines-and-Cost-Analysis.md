@@ -26,3 +26,7 @@
 
 > [!TIP]
 > Combining one-time signup credits across Deepgram, Speechmatics, AssemblyAI, Gladia, and Google Cloud provides **over 1,600 hours** of free live cloud transcription.
+
+---
+> **Last updated:** December 2026 — Provider rates may change; verify current tiers on official pricing pages:
+> [Deepgram](https://deepgram.com/pricing) · [Speechmatics](https://www.speechmatics.com/pricing) · [AssemblyAI](https://www.assemblyai.com/pricing) · [Google Cloud STT](https://cloud.google.com/speech-to-text/pricing) · [Gladia](https://www.gladia.io/pricing) · [Azure AI Speech](https://azure.microsoft.com/pricing/details/cognitive-services/speech-services/) · [ElevenLabs](https://elevenlabs.io/pricing)

@@ -83,3 +83,8 @@ sequenceDiagram
 | **Nominal** | `2000 px` | `2.0x` | `.accurate` |
 | **Fair / Düşük Güç** | `1500 px` | `1.60x` | `.accurate` |
 | **Serious / Critical** | `1280 px` | `1.35x` | `.fast` |
+
+## Çekirdek Alt Sistemler (PiP, OCR ve Öğrenme Zekâsı)
+- **Picture-in-Picture & Arka Plan Ses (`PDFTakip/Audio/PiPMiniCardManager.swift`):** `AVSampleBufferDisplayLayer` + `CVPixelBufferPool` ile tek hedefli (App Extension gerektirmeyen) canlı küçük takip kartı üretir; ekran kilitli veya başka uygulama açıkken aktif kelimeyi, ilerleme çubuğunu ve sıra uyarısını gösterir.
+- **PDF İşleme ve Vision OCR (`PDFTakip/Core/PDF/PDFExtractor.swift`, `VisionOCRService.swift`):** 5 baytlık sihirli PDF başlık doğrulaması, çift sütunlu akademik sayfa sıralaması, taranmış sayfalar için cihaz içi `VNRecognizeTextRequest` OCR ve yerel önbellekleme sunar.
+- **Kelime Defteri, AI Anlam ve Öğrenme Zekâsı (`VocabularyStore`, `AIWordMeaningService`, `LearningIntelligenceStore`):** Zorlanılan veya atlanan kelimeleri, sayfa duraksamalarını ve isteğe bağlı Gemini bağlamsal anlamlandırmasını yerel olarak takip eder.

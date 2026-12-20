@@ -59,3 +59,8 @@ sequenceDiagram
 | **Nominal** | `2000 px` | `2.0x` | `.accurate` |
 | **Moderado / Bajo Consumo** | `1500 px` | `1.60x` | `.accurate` |
 | **Alto / Crítico** | `1280 px` | `1.35x` | `.fast` |
+
+## Subsistemas Principales (PiP, OCR e Inteligencia de Aprendizaje)
+- **Picture-in-Picture y Audio en Segundo Plano (`PDFTakip/Audio/PiPMiniCardManager.swift`):** Renderiza una minitarjeta teleprompter en vivo con `AVSampleBufferDisplayLayer` + `CVPixelBufferPool` en un solo objetivo (sin App Extension de pago), mostrando palabra activa, progreso y alerta de turno.
+- **Extracción PDF y Vision OCR (`PDFTakip/Core/PDF/PDFExtractor.swift`, `VisionOCRService.swift`):** Valida cabeceras PDF de 5 bytes, reconstruye orden de lectura en doble columna, ejecuta OCR local `VNRecognizeTextRequest` para páginas escaneadas y guarda caché local.
+- **Vocabulario, Significados IA e Inteligencia de Aprendizaje (`VocabularyStore`, `AIWordMeaningService`, `LearningIntelligenceStore`):** Registra palabras omitidas o de baja confianza, pausas por página y definiciones contextuales opcionales con Gemini.
