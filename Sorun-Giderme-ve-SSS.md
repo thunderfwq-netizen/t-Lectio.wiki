@@ -1,19 +1,26 @@
+<div align="center">
+
+**<img src="https://raw.githubusercontent.com/thunderfwq-netizen/t-Lectio/main/.github/assets/flag-tr.svg" width="16" height="11" alt="TR"> Türkçe** &nbsp;·&nbsp; [<img src="https://raw.githubusercontent.com/thunderfwq-netizen/t-Lectio/main/.github/assets/flag-gb.svg" width="16" height="11" alt="EN"> English](EN-Troubleshooting-and-FAQ) &nbsp;·&nbsp; [<img src="https://raw.githubusercontent.com/thunderfwq-netizen/t-Lectio/main/.github/assets/flag-es.svg" width="16" height="11" alt="ES"> Español](ES-Solucion-de-Problemas-y-FAQ)
+
+</div>
+
+---
 # 🛠️ Sorun Giderme ve Sık Sorulan Sorular
 
-### Taranmış (görüntü) PDF'leri okuyabilir miyim?
-Evet. PDF'de metin katmanı yoksa t'Lectio yerleşik **Vision OCR** motorunu otomatik çalıştırır. Okunamayan tekil sayfalar için manuel metin ekleme veya sayfayı atlama seçeneği sunulur.
+### 1. Taranmış (görüntü) PDF'ler çalışıyor mu?
+Evet. Metin katmanı olmayan sayfalarda **Vision OCR** otomatik devreye girer. El yazısı veya çok düşük çözünürlük nedeniyle okunamayan tekil sayfalar için manuel metin ekleme veya sayfayı atlama penceresi açılır.
 
-### Konuşmacı PDF dışına çıkıp sohbet ederse takip bozulur mu?
-Hayır. Metin dışı konuşma algılandığında vurgu olduğu yerde bekler ve konuşmacı tekrar PDF metnine döndüğünde otomatik kilitlenir. Bekleme süresini **PDF Dışı Konuşma Gecikmesi** çubuğundan ayarlayabilirsin.
+### 2. Bulut motorunda internet koparsa ne olur?
+`SpeechPipelineCoordinator`, bağlantı koptuğunda oturumu kapatmaz; mikrofondan gelen akışı kesmeden otomatik olarak **Apple Speech** yedek motoruna geçirir ve durum bandında bilgi verir.
 
-### Başka uygulamaya geçtiğimde takip devam eder mi?
-Evet. **Küçük Kart (PiP)** aktifken başka uygulamalarda gezinirken akışı izleyebilir, adın veya tetik kelimen duyulduğunda titreşim ve bildirimle tek dokunuşta geri dönebilirsin.
+### 3. Konuşmacı PDF dışına çıkıp sohbet ederse vurgu kayar mı?
+Hayır. `WordMatcherEngine` eşleşme bulamadığında `offTextSpeech` durumuna geçip vurguyu sabitler. Konuşmacı metne döndüğünde otomatik yakalar.
 
-### Bulut motoru bağlantısı koparsa ne olur?
-İnternet kesilirse veya bulut motoru hata verirse t'Lectio dinlemeyi durdurmaz; otomatik olarak **Apple Speech** yedek motoruna geçerek takibi kesintisiz sürdürür.
+### 4. Arka planda (başka uygulamadayken) takip ve sıra uyarısı çalışır mı?
+Evet. **Küçük Kart (PiP)** açıkken başka uygulamalarda gezinirken akışı izleyebilir, adın veya tetik kelimen duyulduğunda titreşim ve yerel bildirimle tek dokunuşta metne dönebilirsin.
 
-### API anahtarlarım güvende mi?
-Tüm API anahtarları yalnızca cihazındaki şifreli **iOS Keychain** içinde saklanır. Hiçbir anahtar yedekleme JSON dosyasına veya kaynak koda yazılmaz.
+### 5. Gizli Performans/Telemetri şeridi (Stealth HUD) nedir?
+Geliştirici ve canlı testler için RAM, FPS, frame hitch, ısı durumu, aktif ses motoru kısaltması (`DG-EU`, `SM-RT`, `AAI-3`, `EL-SCR` vb.) ve eşleştirme gecikmesini milisaniye cinsinden gösteren sürüklenebilir teşhis şerididir; JSON olarak panoya kopyalanabilir.
 
-### Tüm verilerimi nasıl yedeklerim?
-**Ayarlar → Veri ve Yedekleme** bölümünden okuma geçmişini, kelime defterini, `t'Lectio Intelligence` istatistiklerini ve tercihlerini tek bir JSON dosyası olarak dışa aktarabilir ve istediğin zaman geri yükleyebilirsin.
+### 6. Verilerimi yeni bir iPhone'a nasıl taşırım?
+**Ayarlar → Veri ve Yedekleme** bölümünden tüm okuma geçmişini, kelime defterini, `t'Lectio Intelligence` istatistiklerini ve tercihlerini tek bir JSON dosyası olarak dışa aktarıp yeni cihazda geri yükleyebilirsin. *(Güvenlik nedeniyle API anahtarları yedek dosyasına dahil edilmez.)*
