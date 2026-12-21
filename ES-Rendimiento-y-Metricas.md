@@ -37,3 +37,11 @@ Medido el 20 de diciembre de 2026 en **iPhone 15 (`iPhone15,4`, iOS 27.0, 5 GB R
 | Suite de Pruebas en Dispositivo (4/4) | HUD de Telemetría en Vivo (316 págs. · 60 FPS) |
 | :---: | :---: |
 | <img src="assets/screenshots/device-benchmark-iphone15.jpg" width="260" alt="Pruebas en iPhone 15" /> | <img src="assets/screenshots/telemetry-hud-reader.jpg" width="260" alt="HUD Telemetría t'Lectio" /> |
+
+### Estrés de 400 Páginas / 50+ MB y OCR Consecutivo (2026-12-21)
+
+| Escenario | Perfil del Documento | Memoria Pico | Memoria Estabilizada | FPS / Térmico | Resultado |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Estrés 50+ MB Doble Columna** | 400 págs · 49.920 palabras · mapas de bits + 2 columnas | **`177.0 MB`** | **`109.9 MB`** (`+7.7 MB`) | `58–60 FPS` · `Normal` | **APROBADO** (Orden izq.→der. + Off-Text OK) |
+| **OCR Consecutivo y Salto** | 301 págs (55.465 pal.) → 199 págs (31.501 pal.) | **`227.7 MB`** | **`123.0 MB`** | `60 FPS` · `Normal` | **APROBADO** (Descarga limpia sin fugas) |
+| **Suite Integrada 4/4 (Caliente)** | 500 sec. + 22 ruidosas + 45s + 10 págs PDFKit | `+2.4 MB` | — | `60 Hz` · `Normal` | **4/4 APROBADO** (Prom. **`0.006 ms`**, P95 **`0.007 ms`**) |

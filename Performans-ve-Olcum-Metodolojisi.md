@@ -37,3 +37,11 @@ Ayarlar ekranındaki sürüm satırına **5 kez dokunarak** açılan gizli teşh
 | Yerleşik Donanım Test Paketi (4/4) | Canlı Telemetri HUD (316 Sayfa · 60 FPS) |
 | :---: | :---: |
 | <img src="assets/screenshots/device-benchmark-iphone15.jpg" width="260" alt="iPhone 15 Donanım Test Paketi" /> | <img src="assets/screenshots/telemetry-hud-reader.jpg" width="260" alt="t'Lectio Canlı Telemetri HUD" /> |
+
+### 400 Sayfa / 50+ MB Stres & Ardışık OCR Doğrulaması (2026-12-21)
+
+| Senaryo | Belge Profili | Pik Bellek | Dengelenen Bellek | Kare Hızı / Isı | Sonuç |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **50+ MB Çift Sütun Stres** | 400 sayfa · 49.920 kelime · görsel + çift sütun | **`177.0 MB`** | **`109.9 MB`** (`+7.7 MB`) | `58–60 FPS` · `Normal` | **GEÇTİ** (Sol→sağ sütun sırası + Off-Text OK) |
+| **Ardışık OCR & Sayfa Atlama** | 301 syf (55.465 kel.) → 199 syf (31.501 kel.) | **`227.7 MB`** | **`123.0 MB`** | `60 FPS` · `Normal` | **GEÇTİ** (Sızıntısız temiz geri dönüş) |
+| **Yerleşik 4'lü Test Paketi (Sıcak)** | 500 sıralı + 22 bozuk + 45 sn + 10 syf PDFKit | `+2.4 MB` | — | `60 Hz` · `Normal` | **4/4 GEÇTİ** (Ort. **`0.006 ms`**, P95 **`0.007 ms`**) |

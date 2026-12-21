@@ -37,3 +37,11 @@ Measured on **iPhone 15 (`iPhone15,4`, iOS 27.0, 5 GB RAM, 60 Hz)** on December 
 | Built-in Hardware Benchmark Suite (4/4) | Live Telemetry HUD (316 Pages · 60 FPS) |
 | :---: | :---: |
 | <img src="assets/screenshots/device-benchmark-iphone15.jpg" width="260" alt="iPhone 15 Hardware Benchmarks" /> | <img src="assets/screenshots/telemetry-hud-reader.jpg" width="260" alt="t'Lectio Live Telemetry HUD" /> |
+
+### 400-Page / 50+ MB Stress & Consecutive OCR Verification (2026-12-21)
+
+| Scenario | Document Profile | Peak Memory | Settled Memory | Frame Rate / Thermal | Result |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **50+ MB Two-Column Stress** | 400 pages · 49,920 words · heavy bitmaps + 2-column | **`177.0 MB`** | **`109.9 MB`** (`+7.7 MB`) | `58–60 FPS` · `Normal` | **PASS** (Left→right column order + Off-Text OK) |
+| **Consecutive OCR & Page Skip** | 301 pp (55,465 words) → 199 pp (31,501 words) | **`227.7 MB`** | **`123.0 MB`** | `60 FPS` · `Normal` | **PASS** (Clean drain, zero leak) |
+| **Built-in 4-Test Suite (Warm)** | 500 seq + 22 noisy + 45s silence + 10 pp PDFKit | `+2.4 MB` | — | `60 Hz` · `Normal` | **4/4 PASS** (Avg **`0.006 ms`**, P95 **`0.007 ms`**) |
