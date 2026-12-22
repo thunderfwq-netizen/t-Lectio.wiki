@@ -8,7 +8,7 @@
 # 🎙️ Ses Motorları, Protokoller ve Maliyet Analizi
 
 > [!IMPORTANT]
-> **Bağlantılar, Anahtarlar ve Demo** ekranında yalnızca o an seçili olan ses motorunun anahtar girişi ve harcama limiti görünür — karmaşa yoktur.
+> Yenilenen **Ayarlar → Servisler ve API** ekranında üstte 3 kartlı **Bağlantı Durumu** özeti (Ses Motoru, Kelime AI, Sıra AI), seçili bulut STT motorunun Keychain kartı ve açılır **Google Gemini / Groq / Cloudflare Workers AI** sağlayıcı kartları ile **Groq → Cloudflare → Gemini** canlı yedekleme zinciri yer alır.
 
 ## 📊 9 Motorun Teknik ve Ekonomik Karşılaştırması
 

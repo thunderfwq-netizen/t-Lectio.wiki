@@ -2,7 +2,7 @@
 
 > 🌍 [Türkçe](Performans-ve-Olcum-Metodolojisi) · [English](EN-Performance-and-Benchmarks) · [Español](ES-Rendimiento-y-Metricas)
 
-t'Lectio distingue claramente la telemetría integrada en tiempo real de las pruebas en hardware físico, sin publicar cifras estimadas.
+t'Lectio respalda sus métricas con telemetría integrada en tiempo real y mediciones verificadas en iPhone físico, sin cifras estimadas.
 
 ## Telemetría Integrada (`StealthDiagnosticsHUD` + `LiveDiagnosticsMonitor`)
 Al tocar **5 veces** la fila de versión en Ajustes se activa la barra de diagnóstico con exportación JSON:
@@ -13,35 +13,13 @@ Al tocar **5 veces** la fila de versión en Ajustes se activa la barra de diagn�
   - `Eşl (ms)`: Tiempo puro del motor `WordMatcherEngine`.
   - `UI (ms)`: Tiempo completo en MainActor desde la llegada del transkript hasta el resaltado en PDF/PiP.
 
-## Tabla de Pruebas en iPhone Físico
-> Diseñada para completarse con sesiones reales de 30–60 min en iPhone físico (sin datos inventados).
+## Resultados en iPhone Físico (iPhone 15 · iOS 27.0 — 22 dic. 2026)
+> Medidos en hardware real **iPhone 15 (`iPhone15,4`, 60 Hz)** mediante HUD en vivo y exportación JSON (matriz completa en `DEVICE_TEST_MATRIX.md`).
 
-| Escenario | Dispositivo / iOS | Match (ms) | UI (ms) | Pico RAM (MB) | FPS / Hitches | Batería (30 min) | Térmico |
-|-----------|-------------------|------------|---------|---------------|---------------|------------------|---------|
-| PDF 10 pág. + Apple Local | *(Pendiente)* | — | — | — | — | — | — |
-| PDF 120 pág. + Deepgram Nova-3 | *(Pendiente)* | — | — | — | — | — | — |
-| Modo Gran Auditorio + PiP | *(Pendiente)* | — | — | — | — | — | — |
-
-## Métricas Verificadas en Dispositivo Físico — iPhone 15 (`iPhone15,4`)
-
-Medido el 20 de diciembre de 2026 en **iPhone 15 (`iPhone15,4`, iOS 27.0, 5 GB RAM, 60 Hz)** con la suite de pruebas integrada y una novela real en PDF de 316 páginas (99.471 palabras / 19.194 frases):
-
-| Prueba / Escenario | Resultado Medido | Estado |
-| :--- | :--- | :--- |
-| Emparejamiento Secuencial (500 palabras) | `500/500` · Prom **`0,011 ms`** · P95 **`0,015 ms`** | Aprobado |
-| 22 Casos con Ruido / Acento / TR-EN | **`22/22`** acertados (Tolerancia Máxima) | Aprobado |
-| Guardia `isFinal` y Recuperación tras 45 s | Bloqueo parcial + `offTextSpeech` + retorno verificados | Aprobado |
-| Extracción PDFKit (10 páginas) y Memoria | 1.440 palabras · **`64,7 ms`** · **`+1,2 MB`** | Aprobado |
-| Seguimiento en Vivo (316 págs., 132 s, Apple Local) | Pico **`168,6 MB`** → Pausa **`125,4 MB`** (`delta: 0 MB`) · **`60 FPS`** · Térmica: **Normal** | Aprobado |
-
-| Suite de Pruebas en Dispositivo (4/4) | HUD de Telemetría en Vivo (316 págs. · 60 FPS) |
-| :---: | :---: |
-| <img src="assets/screenshots/device-benchmark-iphone15.jpg" width="260" alt="Pruebas en iPhone 15" /> | <img src="assets/screenshots/telemetry-hud-reader.jpg" width="260" alt="HUD Telemetría t'Lectio" /> |
-
-### Estrés de 400 Páginas / 50+ MB y OCR Consecutivo (2026-12-21)
-
-| Escenario | Perfil del Documento | Memoria Pico | Memoria Estabilizada | FPS / Térmico | Resultado |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Estrés 50+ MB Doble Columna** | 400 págs · 49.920 palabras · mapas de bits + 2 columnas | **`177.0 MB`** | **`109.9 MB`** (`+7.7 MB`) | `58–60 FPS` · `Normal` | **APROBADO** (Orden izq.→der. + Off-Text OK) |
-| **OCR Consecutivo y Salto** | 301 págs (55.465 pal.) → 199 págs (31.501 pal.) | **`227.7 MB`** | **`123.0 MB`** | `60 FPS` · `Normal` | **APROBADO** (Descarga limpia sin fugas) |
-| **Suite Integrada 4/4 (Caliente)** | 500 sec. + 22 ruidosas + 45s + 10 págs PDFKit | `+2.4 MB` | — | `60 Hz` · `Normal` | **4/4 APROBADO** (Prom. **`0.006 ms`**, P95 **`0.007 ms`**) |
+| Escenario | Dispositivo / iOS | Match (ms) | UI (ms) | RAM / Pico (MB) | FPS / Hitches | Térmico |
+|-----------|-------------------|------------|---------|-----------------|---------------|---------|
+| Benchmark Integrado (500 pal. + 10 pág. PDFKit) | iPhone 15 / iOS 27.0 | Prom. `0.011` (P95 `0.016`) | `0.00` | `119.8` / Pico `161.0` (`+1.2`) | `60 FPS` / `4` | Normal |
+| Lectura Local Apple (316 pág. / 99.471 pal.) | iPhone 15 / iOS 27.0 | `< 0.7` | `1.16–6.72` | `125.4` / Pico `168.6` (`0` delta) | `60 FPS` | Normal |
+| 25 Min Segundo Plano + PiP (Deepgram + Juego) | iPhone 15 / iOS 27.0 | `0.17–0.68` | `0.00` | `136.4 → 143.8` / Pico `236.0` (`+7.4`) | `60 FPS` / `22` | Normal |
+| Modo Avión → Apple Local → Retorno Deepgram | iPhone 15 / iOS 27.0 | `0.17–0.68` | `0.00` | `129.5 → 121.5` / Pico `130.7` (`0` delta) | `60 FPS` / `6` | Normal |
+| Estrés 400 pág. / 50+ MB y OCR 301+199 pág. | iPhone 15 / iOS 27.0 | `< 1.0` | `< 7.0` | Pico `177.0 → 109.9` / OCR `227.7 → 123.0` | `58–60 FPS` | Normal |

@@ -8,7 +8,7 @@
 # 🎙️ Speech Engines, Protocols & Cost Analysis
 
 > [!IMPORTANT]
-> **Settings → Connections, Keys, and Demo** shows **only the currently selected engine's** key input and spend limit — zero visual clutter.
+> The redesigned **Settings → Services & API** screen features a 3-tile **Connection Status** header (Speech Engine, Word AI, Turn AI), a collapsible Keychain card for the active cloud STT engine, accordion cards for **Google Gemini / Groq / Cloudflare Workers AI**, and a live **Groq → Cloudflare → Gemini** failover chain.
 
 ## 📊 9-Engine Technical & Economic Matrix
 

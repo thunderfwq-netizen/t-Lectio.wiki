@@ -31,9 +31,3 @@
 - **[👨‍💻 Guía de Desarrollo y Contribución](ES-Guia-de-Desarrollo-y-Contribucion)** — Flujo con `XcodeGen`, cómo añadir un nuevo motor STT, pruebas y HUD de diagnóstico.
 - **[🔒 Seguridad, Privacidad y Pruebas](ES-Seguridad-Privacidad-y-Pruebas)** — Aislamiento en `iOS Keychain`, `PrivacyInfo.xcprivacy`, 13 suites de pruebas y CI/CD + CodeQL.
 - **[🛠️ Solución de Problemas y FAQ](ES-Solucion-de-Problemas-y-FAQ)** — PDFs escaneados, Tarjeta pequeña (PiP), recuperación ante desconexiones y respaldos.
-
-## Capturas Reales en iPhone 15
-
-| Modo Enfoque (En Vivo) | Tarjeta Mini PiP | Audio, Idioma y Accesibilidad |
-| :---: | :---: | :---: |
-| <img src="assets/screenshots/focus-mode-live.jpg" width="240" alt="Modo Enfoque t'Lectio" /> | <img src="assets/screenshots/pip-mini-card.jpg" width="240" alt="Tarjeta PiP t'Lectio" /> | <img src="assets/screenshots/settings-audio-accessibility.jpg" width="240" alt="Ajustes de Audio t'Lectio" /> |

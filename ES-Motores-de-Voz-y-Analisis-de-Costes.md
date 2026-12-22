@@ -8,7 +8,7 @@
 # 🎙️ Motores de Voz, Protocolos y Análisis de Costes
 
 > [!IMPORTANT]
-> **Ajustes → Conexiones, Claves y Demo** muestra únicamente el campo de clave y el límite de gasto del motor seleccionado en ese momento.
+> La renovada pantalla **Ajustes → Servicios y API** incluye un resumen de **Estado de Conexión** en 3 tarjetas (Motor de Voz, IA de Palabras, IA de Turno), tarjeta Keychain desplegable para el motor STT activo, tarjetas acordeón para **Google Gemini / Groq / Cloudflare Workers AI** y la cadena de respaldo **Groq → Cloudflare → Gemini**.
 
 ## 📊 Matriz Técnica y Económica de los 9 Motores
 

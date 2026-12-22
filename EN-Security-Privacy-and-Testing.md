@@ -16,12 +16,15 @@
 - **Device-Only Storage:** Stored with `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` and `kSecAttrSynchronizable = false`.
 - **Privacy Manifest:** `PrivacyInfo.xcprivacy` transparently declares all local storage and network behavior.
 
-## 🧪 13 Unit Test Suites + UI Automation
+## 🧪 15 Unit Test Suites + UI Automation & Physical Device Matrix
 
 | Category | Suites |
 | :--- | :--- |
 | **Matching & Language** | `WordMatcherEngineTests`, `TextNormalizerTests`, `SpeechToleranceTests` |
 | **Real-Time Tracking** | `RealTimeTrackingQATests`, `TwentyLevelMatrixAndDominoTests`, `EkstremAndTransitionTests` |
-| **Audio, Network & Resilience** | `AudioAndPiPTests`, `DeepgramReconnectTests`, `CriticalReliabilityAndBackpressureTests` |
-| **App & Persistence** | `CoreReliabilityTests`, `ReaderViewModelTests`, `LearningIntelligenceTests`, `PersistenceAndVocabTests` |
+| **Audio, Network & Resilience** | `AudioAndPiPTests`, `DeepgramReconnectTests`, `CriticalReliabilityAndBackpressureTests`, `PartialGuardAndCloudSTTTests` |
+| **App & Persistence** | `CoreReliabilityTests`, `ReaderViewModelTests`, `LearningIntelligenceTests`, `PersistenceAndVocabTests`, `PDFExtractorTests` |
 | **UI Automation** | `PDFTakipUITests` |
+
+- **Physical Hardware Verification (iPhone 15 · iOS 27.0 · Dec 22, 2026):** **18/19 PASSED, 1 PARTIAL** in `DEVICE_TEST_MATRIX.md` (#17 billed Google Cloud stream requires a card-enabled account; Deepgram EU live stream and Google Cloud 403 → on-device auto-fallback verified).
+- **CI/CD Quality Gate:** `.github/workflows/build-ios.yml` + `codeql.yml` enforce zero `try!`/`as!`, zero hardcoded keys, full unit tests, and automated unsigned `.ipa` builds on every push and PR.

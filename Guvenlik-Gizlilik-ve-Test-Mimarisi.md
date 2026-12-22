@@ -16,14 +16,15 @@
 - **Cihaz İzolasyonu:** `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` + `kSecAttrSynchronizable = false` ile iCloud'a veya başka cihazlara senkronize edilmez.
 - **Gizlilik Bildirimi:** `PrivacyInfo.xcprivacy` tüm yerel depolama ve ağ kullanımlarını eksiksiz beyan eder.
 
-## 🧪 13 Birim Test Paketi + UI Otomasyonu
+## 🧪 15 Birim Test Paketi + UI Otomasyonu & Fiziksel Cihaz Matrisi
 
 | Kategori | Test Paketleri |
 | :--- | :--- |
 | **Eşleştirme & Dil** | `WordMatcherEngineTests`, `TextNormalizerTests`, `SpeechToleranceTests` |
 | **Gerçek Zamanlı Takip** | `RealTimeTrackingQATests`, `TwentyLevelMatrixAndDominoTests`, `EkstremAndTransitionTests` |
-| **Ses, Ağ & Dayanıklılık** | `AudioAndPiPTests`, `DeepgramReconnectTests`, `CriticalReliabilityAndBackpressureTests` |
-| **Uygulama & Kalıcılık** | `CoreReliabilityTests`, `ReaderViewModelTests`, `LearningIntelligenceTests`, `PersistenceAndVocabTests` |
+| **Ses, Ağ & Dayanıklılık** | `AudioAndPiPTests`, `DeepgramReconnectTests`, `CriticalReliabilityAndBackpressureTests`, `PartialGuardAndCloudSTTTests` |
+| **Uygulama & Kalıcılık** | `CoreReliabilityTests`, `ReaderViewModelTests`, `LearningIntelligenceTests`, `PersistenceAndVocabTests`, `PDFExtractorTests` |
 | **UI Otomasyonu** | `PDFTakipUITests` |
 
-CI/CD boru hattı (`.github/workflows/build-ios.yml` + `codeql.yml`) her push ve PR'da projeyi derler, testleri çalıştırır, statik güvenlik taraması yapar ve imzasız `.ipa` üretir.
+- **Fiziksel Cihaz Doğrulaması (iPhone 15 · iOS 27.0 · 22 Aralık 2026):** `DEVICE_TEST_MATRIX.md` üzerindeki **18/19 senaryo GEÇTİ, 1 senaryo KISMI** (#17 faturalı Google Cloud akışı kart gerektirir; Deepgram EU canlı akışı ve Google Cloud 403 → Cihaz İçi otomatik fallback doğrulandı).
+- **CI/CD Kalite Kapısı:** `.github/workflows/build-ios.yml` + `codeql.yml` her push ve PR'da projeyi derler, `try!`/`as!` ve sabit API anahtarı taraması yapar, birim testlerini çalıştırır ve imzasız `.ipa` üretir.

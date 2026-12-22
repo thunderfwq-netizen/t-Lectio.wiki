@@ -31,9 +31,3 @@
 - **[👨‍💻 Developer & Contributor Guide](EN-Developer-and-Contributor-Guide)** — `XcodeGen` workflow, adding a new cloud STT provider, running tests, and Stealth Diagnostics HUD.
 - **[🔒 Security, Privacy & Testing](EN-Security-Privacy-and-Testing)** — `iOS Keychain` isolation, `PrivacyInfo.xcprivacy`, 13 unit test suites, and CI/CD + CodeQL.
 - **[🛠️ Troubleshooting & FAQ](EN-Troubleshooting-and-FAQ)** — Scanned PDFs, background PiP Mini Card, disconnect recovery, and backup portability.
-
-## Real iPhone 15 Screenshots
-
-| Focus Mode (Live Tracking) | PiP Mini Card | Audio, Language & Accessibility |
-| :---: | :---: | :---: |
-| <img src="assets/screenshots/focus-mode-live.jpg" width="240" alt="t'Lectio Focus Mode" /> | <img src="assets/screenshots/pip-mini-card.jpg" width="240" alt="t'Lectio PiP Mini Card" /> | <img src="assets/screenshots/settings-audio-accessibility.jpg" width="240" alt="t'Lectio Audio Settings" /> |

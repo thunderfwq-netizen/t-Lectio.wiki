@@ -31,9 +31,3 @@
 - **[👨‍💻 Geliştirici ve Katkı Rehberi](Gelistirici-ve-Katki-Rehberi)** — `XcodeGen` kurulumu, modül haritası, yeni STT sağlayıcı ekleme adımları ve gizli telemetri HUD kullanımı.
 - **[🔒 Güvenlik, Gizlilik ve Test Mimarisi](Guvenlik-Gizlilik-ve-Test-Mimarisi)** — `iOS Keychain` izolasyonu, `PrivacyInfo.xcprivacy`, 13 birim test paketi ve CI/CD + CodeQL.
 - **[🛠️ Sorun Giderme ve SSS](Sorun-Giderme-ve-SSS)** — OCR, PiP Küçük Kart, bağlantı kurtarma ve veri taşıma çözümleri.
-
-## Gerçek iPhone 15 Ekran Görüntüleri
-
-| Odak Modu (Canlı Takip) | PiP Mini Kartı | Ses, Dil ve Erişilebilirlik |
-| :---: | :---: | :---: |
-| <img src="assets/screenshots/focus-mode-live.jpg" width="240" alt="t'Lectio Odak Modu" /> | <img src="assets/screenshots/pip-mini-card.jpg" width="240" alt="t'Lectio PiP Mini Kartı" /> | <img src="assets/screenshots/settings-audio-accessibility.jpg" width="240" alt="t'Lectio Ses ve Erişilebilirlik Ayarları" /> |
